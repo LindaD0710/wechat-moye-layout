@@ -31,7 +31,7 @@ description: 琳达的公众号排版流水线（墨夜系统）：一篇写好�
 ## 第 1.5 步：正文配图（和排版同一套风格）
 1. 通读文章，挑出 3–6 处"看图比看字快"的地方：一个关键数字、几步流程、前后/做法对比、一张信息卡、几条要点。不是每段都配，没有合适的就不配。
 2. 写一份 `figures.json`（格式和五种版式见 `examples/figures.example.json` 与脚本开头注释）：
-   - `stat` 大数字 ｜ `steps` 步骤流程 ｜ `compare` 左右对比 ｜ `card` 信息卡片 ｜ `points` 要点清单
+   - `stat` 大数字 ｜ `steps` 步骤流程 ｜ `compare` 左右对比 ｜ `card` 信息卡片 ｜ `numbered` 编号清单（"三件事"类）｜ `points` 要点清单
    - 标题两行以内，用文章里的原话或压缩钩子；有数据必须写 `source` 出处，**不编数字**
    - 话题色跟正文一致；同一篇里可以用 `highlight` / `takeaway` 的 `[[ ]]` 点出重点
 3. 出图：`node scripts/render_figures.mjs figures.json 配图/ [--style my-style.json]` → 2160 宽 PNG

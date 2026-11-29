@@ -10,6 +10,7 @@
 //   steps    步骤流程： { "type":"steps", "steps":[{"title":"拆","text":"……"},…], "highlight":2 }
 //   compare  左右对比： { "type":"compare", "left":{"label":"常见做法","title":"……","rows":["…"]}, "right":{…} }
 //   card     信息卡片： { "type":"card", "header":"素材消化卡", "badge":"A 类", "rows":[["核心观点","…"],["选题角度",["反常识","职业升级"]]], "chips":["观点库","金句库"] }
+//   numbered 编号清单： { "type":"numbered", "items":[{"title":"……","text":"……"},…] }（大号宋体数字 + 细分隔线，适合「三件事」）
 //   points   要点清单： { "type":"points", "items":[{"title":"……","text":"……"},…] }
 // 每张图都可以带：file（文件名）、title（\n 换行）、sub（灰色副标题）、takeaway（结论句，[[ ]] 里的字加高亮）、source（出处小字）、tag（右下角小字，默认 AI × MARKETER）、accent（这张图单独换色）
 // 文字里：**加粗**；行首 ~ 表示灰色弱化。
@@ -43,6 +44,7 @@ const blocks = {
   compare: f => `<div class="cmp">${['left', 'right'].map(k => { const c = f[k]; return `<div class="col ${k}"><div class="head"><div class="lb">${esc(c.label || '')}</div><div class="tt">${rich(c.title)}</div></div><div class="rows">${c.rows.map(r => `<div class="r">${rich(r)}</div>`).join('')}</div></div>`; }).join('')}</div>`,
   card: f => `<div class="card"><div class="head"><span>${rich(f.header)}</span>${f.badge ? `<span class="badge">${esc(f.badge)}</span>` : ''}</div>${f.rows.map(([k, v]) =>
     `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${Array.isArray(v) ? v.map((t, i) => `<span class="tagc${i ? '' : ' on'}">${esc(t)}</span>`).join('') : rich(v)}</div></div>`).join('')}</div>${f.chips ? `<div class="chips">${f.chips.map(c => `<div>${esc(c)}</div>`).join('')}</div>` : ''}`,
+  numbered: f => `<div class="nums">${f.items.map((it, i) => `<div class="nr"><div class="nn">${i + 1}</div><div><div class="nt">${rich(it.title)}</div>${it.text ? `<div class="nd">${rich(it.text)}</div>` : ''}</div></div>`).join('')}</div>`,
   points: f => `<div class="pts">${f.items.map((it, i) => `<div class="pt"><div class="pn">${String(i + 1).padStart(2, '0')}</div><div><div class="pt-t">${rich(it.title)}</div>${it.text ? `<div class="pt-d">${rich(it.text)}</div>` : ''}</div></div>`).join('')}</div>`,
 };
 
@@ -101,6 +103,12 @@ b{font-weight:900}
 .pn{font-family:'SH',serif;font-weight:900;font-size:34px;background:${INK};color:${A};border-radius:8px;padding:4px 12px;height:fit-content}
 .pt-t{font-family:'SH',serif;font-weight:900;font-size:30px;line-height:1.35}
 .pt-d{font-size:22px;color:${MUTED};margin-top:8px;line-height:1.6}
+/* numbered */
+.nums{border-top:2px solid ${LINE}}
+.nr{display:flex;gap:44px;align-items:flex-start;padding:30px 0;border-bottom:2px solid ${LINE}}
+.nn{font-family:'SH',serif;font-weight:900;font-size:64px;line-height:1;width:30px}
+.nt{font-family:'SH',serif;font-weight:900;font-size:36px;line-height:1.3}
+.nd{font-size:22px;color:${MUTED};margin-top:12px;line-height:1.6}
 /* foot */
 .take{margin-top:44px;font-size:30px;font-weight:700;line-height:1.5;text-align:${f.type === 'steps' ? 'center' : 'left'}}
 .take.bar{border-left:8px solid ${A};padding-left:22px;text-align:left}
@@ -110,7 +118,7 @@ b{font-weight:900}
 ${f.title ? `<div class="title">${esc(f.title)}</div>` : ''}
 ${f.sub ? `<div class="sub">${rich(f.sub)}</div>` : ''}
 <div class="body">${blocks[f.type](f)}</div>
-${f.takeaway ? `<div class="take${f.type === 'compare' || f.type === 'card' ? ' bar' : ''}">${hl(f.takeaway)}</div>` : ''}
+${f.takeaway ? `<div class="take${['compare', 'card', 'numbered'].includes(f.type) ? ' bar' : ''}">${hl(f.takeaway)}</div>` : ''}
 ${f.source ? `<div class="src">${rich(f.source)}</div>` : ''}
 <div class="tagline">${esc(f.tag || TAG)}</div>
 </div></body></html>`;
