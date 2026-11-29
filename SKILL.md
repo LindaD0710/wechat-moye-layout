@@ -1,17 +1,18 @@
 ---
 name: wechat-moye-layout
-description: 琳达的公众号排版流水线（墨夜系统）：一篇写好的 Markdown 文章，10 分钟内出齐一图流封面（3849×1149）和可整页复制粘贴进公众号编辑器的正文 HTML。用户说"排版这篇公众号""出公众号封面""做复制粘贴版""走排版流水线"时使用。
+description: 琳达的公众号排版流水线（墨夜系统）：一篇写好的 Markdown 文章，10 分钟内出齐一图流封面（3849×1149）、同风格的正文配图（数字/流程/对比/卡片/要点）和可整页复制粘贴进公众号编辑器的正文 HTML。用户说"排版这篇公众号""出公众号封面""做复制粘贴版""走排版流水线"时使用。
 ---
 
 # 公众号排版流水线（墨夜系统）
 
-把排版从"每篇重来一遍"变成三步：**规范定死 → 封面改字出图 → 正文一键生成后复制粘贴**。
+把排版从"每篇重来一遍"变成三步：**规范定死 → 封面改字出图 → 配图和正文一键生成，复制粘贴**。
 视觉规范见 `references/visual-spec.md`，动手前先读一遍。
 
 ## 输入
 - 一篇 Markdown 定稿（`### ` 小标题、`> ` 金句、`**重点**`、`![图注](配图路径)`）
 - 文章标题
 - 话题：营销/IP、AI/工具、年度重磅（决定话题色）
+- 配图：可以不给，第 1.5 步会按文章内容自动做
 
 ## 第 0 步：选话题色（整篇统一）
 | 话题 | 封面大字 `--c` | 正文 `--accent` / `--hilite` |
@@ -26,6 +27,16 @@ description: 琳达的公众号排版流水线（墨夜系统）：一篇写好�
 2. 出图：`node scripts/render_cover.mjs 封面.html 0-公众号封面.jpg`
 3. 检查：尺寸必须是 **3849×1149**；左边 900 宽的横版区和右边 383 方形区各自能独立看懂；大字不换行、不出框。
 4. 上传公众号后：消息列表裁切框选左边整块，转发卡片框选最右那一格。
+
+## 第 1.5 步：正文配图（和排版同一套风格）
+1. 通读文章，挑出 3–6 处"看图比看字快"的地方：一个关键数字、几步流程、前后/做法对比、一张信息卡、几条要点。不是每段都配，没有合适的就不配。
+2. 写一份 `figures.json`（格式和五种版式见 `examples/figures.example.json` 与脚本开头注释）：
+   - `stat` 大数字 ｜ `steps` 步骤流程 ｜ `compare` 左右对比 ｜ `card` 信息卡片 ｜ `points` 要点清单
+   - 标题两行以内，用文章里的原话或压缩钩子；有数据必须写 `source` 出处，**不编数字**
+   - 话题色跟正文一致；同一篇里可以用 `highlight` / `takeaway` 的 `[[ ]]` 点出重点
+3. 出图：`node scripts/render_figures.mjs figures.json 配图/ [--style my-style.json]` → 2160 宽 PNG
+4. 把图插回 md 对应位置：`![图注](配图/1-xxx.png)`，第 2 步会把它们一起打包进 HTML。
+5. 给用户看一眼配图，按反馈改 `figures.json` 重出。
 
 ## 第 2 步：正文 HTML
 ```
@@ -61,9 +72,10 @@ python3 scripts/build_wx.py 文章.md 复制粘贴版.html "文章标题" "# 文
    - 结尾自我介绍原文
 2. 生成 `my-style.json`（格式见 `examples/my-style.example.json`）：`ink` 深色块底色、`cream` 深底上的字色、`body` 正文字色、`accent` 编号和金句边线、`hilite` 荧光笔底色、`divider_before` 结尾自我介绍。
    - 检查对比度：`accent` 在 `ink` 上、`ink` 字在 `hilite` 上，都要 ≥ 4.5:1，不够就提案替代色并说明原因
-3. 封面：复制 `assets/cover-template.html` 为用户自己的模板，把 `#221A12` 换成 `ink`、`#FBF4E6` 换成 `cream`、`--c` 换成 `accent`。
-4. 先出一页样张（正文用 `examples/sample.md`）给用户看，按反馈改到满意。
-5. 以后每篇：`python3 scripts/build_wx.py … --style my-style.json`，封面用用户自己的模板。
+3. 配图：`render_figures.mjs` 加 `--style my-style.json` 即可跟着换色（`ink` 字色、`accent` 高亮、可选 `paper` 浅底色、`figure_tag` 右下角小字）。
+4. 封面：复制 `assets/cover-template.html` 为用户自己的模板，把 `#221A12` 换成 `ink`、`#FBF4E6` 换成 `cream`、`--c` 换成 `accent`。
+5. 先出一页样张（正文用 `examples/sample.md`）给用户看，按反馈改到满意。
+6. 以后每篇：`python3 scripts/build_wx.py … --style my-style.json`，封面用用户自己的模板。
 用户说"字再大一点""这个颜色太跳"这类话，直接改 `my-style.json` 或模板，不要只改这一篇。
 
 ## 不会写代码，想自己搭一套

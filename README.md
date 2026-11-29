@@ -1,6 +1,8 @@
 # wechat-moye-layout · 公众号排版流水线
 
-把公众号排版从 2 小时压到 10 分钟：**定死规范 → 封面改两行字出图 → 正文一键生成、整页复制粘贴。**
+把公众号排版从 2 小时压到 10 分钟：**定死规范 → 封面改两行字出图 → 配图按同一风格自动出 → 正文一键生成、整页复制粘贴。**
+
+![配图样例](examples/figure-sample.png)
 
 这是一个 Agent Skill（Claude Code / Codex 等都能用），也可以脱离 AI 直接跑脚本。
 
@@ -10,6 +12,7 @@
 | `SKILL.md` | 给 AI 读的流程说明 |
 | `assets/cover-template.html` | 一图流封面模板（1283×383，左横版右方形） |
 | `scripts/render_cover.mjs` | 3 倍导出封面 → 3849×1149 JPG |
+| `scripts/render_figures.mjs` | 正文配图：大数字 / 步骤 / 对比 / 卡片 / 要点五种版式，和排版同一套风格，2160 宽 PNG |
 | `scripts/build_wx.py` | Markdown → 全内联样式 HTML，图片内嵌，可直接粘进公众号编辑器 |
 | `references/visual-spec.md` | 墨夜视觉规范（颜色、字体、尺寸） |
 | `references/prompt-for-ai.md` | 不会代码的人，可以直接发给 AI 的一段话 |
@@ -20,6 +23,7 @@ npm i                                   # 安装 puppeteer-core（需要本机�
 # 字体：下载思源宋体 Heavy 放到 fonts/SourceHanSerifSC-Heavy.otf（或装到系统）
 
 node scripts/render_cover.mjs assets/cover-template.html cover.jpg
+node scripts/render_figures.mjs examples/figures.example.json figures/   # 五种配图样例
 python3 scripts/build_wx.py examples/sample.md sample.html "示例" "# 示例：排版这件重复活，我用 AI 做掉了"
 open sample.html                        # 全选 → 复制 → 粘进公众号编辑器
 ```
