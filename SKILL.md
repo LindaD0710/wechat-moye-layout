@@ -53,5 +53,18 @@ python3 scripts/build_wx.py 文章.md 复制粘贴版.html "文章标题" "# 文
 - 字体用思源宋体 Heavy（OFL 开源，可商用），不用苹方
 - 改样式改在脚本和模板里，不要在公众号编辑器里逐段手调
 
+## 换成你自己的风格（定一次，以后每篇都用）
+默认的"墨夜"是琳达按自己账号定的：墨夜暖黑打底，酸绿 / 浅粉 / 金黄三种话题色。用户想换成自己的审美时：
+1. 问用户要下面任意一种，越具体越好：
+   - 品牌色（色号或描述，如"我们的蓝，偏深海一点"）
+   - 一两篇自己喜欢的公众号排版截图——照着它提取底色、强调色、正文字色
+   - 结尾自我介绍原文
+2. 生成 `my-style.json`（格式见 `examples/my-style.example.json`）：`ink` 深色块底色、`cream` 深底上的字色、`body` 正文字色、`accent` 编号和金句边线、`hilite` 荧光笔底色、`divider_before` 结尾自我介绍。
+   - 检查对比度：`accent` 在 `ink` 上、`ink` 字在 `hilite` 上，都要 ≥ 4.5:1，不够就提案替代色并说明原因
+3. 封面：复制 `assets/cover-template.html` 为用户自己的模板，把 `#221A12` 换成 `ink`、`#FBF4E6` 换成 `cream`、`--c` 换成 `accent`。
+4. 先出一页样张（正文用 `examples/sample.md`）给用户看，按反馈改到满意。
+5. 以后每篇：`python3 scripts/build_wx.py … --style my-style.json`，封面用用户自己的模板。
+用户说"字再大一点""这个颜色太跳"这类话，直接改 `my-style.json` 或模板，不要只改这一篇。
+
 ## 不会写代码，想自己搭一套
 把 `references/prompt-for-ai.md` 里那段话发给任何会写代码的 AI，然后只做一件事：挑毛病。

@@ -24,6 +24,11 @@ python3 scripts/build_wx.py examples/sample.md sample.html "示例" "# 示例：
 open sample.html                        # 全选 → 复制 → 粘进公众号编辑器
 ```
 
+## 换成你自己的风格
+装好 skill 后，跟 AI 说"把排版换成我的品牌色"，或者直接发一两张你喜欢的公众号截图，说"照着这个感觉改"。它会生成一份 `my-style.json`（示例见 `examples/my-style.example.json`），先给你看样张，改到满意为止；之后每篇都按你的风格出。
+
+手动用法：`python3 scripts/build_wx.py 文章.md out.html "标题" "# 标题" --style my-style.json`
+
 ## 作为 Skill 安装
 把整个文件夹放进你的 skills 目录（如 `~/.claude/skills/` 或项目的 `.agents/skills/`）。
 

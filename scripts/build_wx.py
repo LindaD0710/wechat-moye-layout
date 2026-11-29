@@ -16,7 +16,7 @@
   ``` 代码块 ```  → 浅色提示词框（适合放"可以直接复制给 AI 的话术"）
   `行内代码`
 """
-import argparse, base64, html, mimetypes, os, pathlib, re
+import argparse, base64, html, json, mimetypes, os, pathlib, re
 
 INK, CREAM, BODY = "#221A12", "#FBF4E6", "#3f3f3f"
 
@@ -31,12 +31,20 @@ ap.add_argument("--accent", default=None, help="章节编号数字色 + 引用�
 ap.add_argument("--hilite", default=None, help="荧光笔底色，必须能压住墨夜黑字，默认同 accent")
 ap.add_argument("--divider-before", default="我是琳达，深耕 AI+营销方向，一个会写 coding、会搭 AI Agent 的 Marketer。营销里那些天天都会遇到的真问题，都值得用 AI 重新做一遍。",
                 help="在这一段之前插入 · · · 分隔符（结尾三件套），传空字符串关闭")
+ap.add_argument("--style", default=None, help="你自己的风格文件（JSON），键：ink 深色块底色 / cream 深底上的字色 / body 正文字色 / accent / hilite / divider_before；命令行参数优先")
+ap.add_argument("--ink", default=None); ap.add_argument("--cream", default=None); ap.add_argument("--body", default=None)
 ap.add_argument("--stop-at", default="## 事实核查备忘", help="遇到这一行就截断，后面的备忘不进排版")
 a = ap.parse_args()
 
+ST = json.loads(pathlib.Path(a.style).read_text(encoding="utf-8")) if a.style else {}
+INK   = a.ink   or ST.get("ink",   INK)
+CREAM = a.cream or ST.get("cream", CREAM)
+BODY  = a.body  or ST.get("body",  BODY)
 NOTE_TEXT = a.note if a.note is not None else a.note_pos
-ACCENT = a.accent or a.accent_pos or "#D8FF00"
-HILITE = a.hilite or a.hilite_pos or ACCENT
+ACCENT = a.accent or a.accent_pos or ST.get("accent") or "#D8FF00"
+HILITE = a.hilite or a.hilite_pos or ST.get("hilite") or ACCENT
+if "divider_before" in ST and "--divider-before" not in " ".join(os.sys.argv):
+    a.divider_before = ST["divider_before"]
 
 P    = f'<p style="margin:0 0 22px;font-size:15px;color:{BODY};line-height:1.85;letter-spacing:0.5px;">{{}}</p>'
 NUM  = ('<p style="margin:44px 0 10px;text-align:center;"><span style="display:inline-block;'
